@@ -1,0 +1,45 @@
+@model IEnumerable<APS_Final.Application.ViewModels.ModeloViewModel>
+
+<h2>Lista de Modelos</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Adicionar Novo Modelo</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <input type="text" id="searchInput" class="form-control" placeholder="Buscar por Modelo ou Marca..." />
+    </div>
+</div>
+
+<div id="resultsContainer">
+    @await Html.PartialAsync("_ModelosListPartial", Model)
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Monitora o evento de digitação (keyup) no campo de busca
+            $("#searchInput").on("keyup", function () {
+                var searchTerm = $(this).val();
+                
+                // Chamada AJAX
+                $.ajax({
+                    // Chama a Action Search no ModeloController
+                    url: '@Url.Action("Search", "Modelo")', 
+                    type: 'GET',
+                    data: { query: searchTerm }, // Passa o texto de busca como parâmetro 'query'
+                    success: function (data) {
+                        // Quando a chamada for bem-sucedida, substitui o conteúdo do container
+                        $("#resultsContainer").html(data); 
+                    },
+                    error: function (error) {
+                        console.error("Erro na busca AJAX:", error);
+                        $("#resultsContainer").html("<p class='text-danger'>Erro ao carregar resultados.</p>");
+                    }
+                });
+            });
+        });
+    </script>
+}
